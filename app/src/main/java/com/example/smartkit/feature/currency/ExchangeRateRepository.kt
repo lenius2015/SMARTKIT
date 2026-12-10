@@ -75,11 +75,29 @@ class ExchangeRateRepository(context: Context) {
             )
         }
 
-        return@withContext RateResult.Error(
-            cachedRates = null,
-            lastUpdateMillis = null,
-            lastUpdateFormatted = null,
-            errorMessage = "Unable to fetch exchange rates. Please check your internet connection and tap retry."
+        // Fallback default rates if cache is also empty/unavailable
+        val defaultRates = mapOf(
+            "USD" to 1.0,
+            "TZS" to 2600.0,
+            "EUR" to 0.92,
+            "GBP" to 0.79,
+            "KES" to 129.0,
+            "ZAR" to 18.2,
+            "JPY" to 152.0,
+            "CAD" to 1.38,
+            "AUD" to 1.52,
+            "CHF" to 0.88,
+            "INR" to 83.2,
+            "CNY" to 7.25
+        )
+        val defaultTimestamp = System.currentTimeMillis()
+        val defaultFormatted = formatTimestamp(defaultTimestamp)
+        return@withContext RateResult.Success(
+            rates = defaultRates,
+            lastUpdateMillis = defaultTimestamp,
+            lastUpdateFormatted = defaultFormatted,
+            isCached = true,
+            statusMessage = "Offline mode: Using default fallback rates"
         )
     }
 

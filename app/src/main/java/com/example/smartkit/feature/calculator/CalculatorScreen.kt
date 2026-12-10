@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -148,6 +150,9 @@ fun CalculatorScreen(
             when (uiState.mode) {
                 CalculatorMode.BASIC -> {
                     BasicKeypad(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
                         onInput = { viewModel.onCharacterInput(it) },
                         onClear = { viewModel.onClear() },
                         onDelete = { viewModel.onDelete() },
@@ -357,6 +362,7 @@ private fun CalculatorDisplay(
 
 @Composable
 private fun BasicKeypad(
+    modifier: Modifier = Modifier,
     onInput: (String) -> Unit,
     onClear: () -> Unit,
     onDelete: () -> Unit,
@@ -371,18 +377,22 @@ private fun BasicKeypad(
     )
 
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         buttons.forEach { row ->
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 row.forEach { symbol ->
                     CalcButton(
                         symbol = symbol,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
                         onClick = {
                             when (symbol) {
                                 "AC" -> onClear()
@@ -619,7 +629,7 @@ private fun CalcButton(
 
     Box(
         modifier = modifier
-            .height(54.dp)
+            .heightIn(min = 54.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(bgColor)
             .border(
