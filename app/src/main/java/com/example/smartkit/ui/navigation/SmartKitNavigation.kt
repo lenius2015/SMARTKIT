@@ -1,0 +1,119 @@
+package com.example.smartkit.ui.navigation
+
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.example.smartkit.core.navigation.Screen
+import com.example.smartkit.feature.calculator.CalculatorScreen
+import com.example.smartkit.feature.search.SearchScreen
+import com.example.smartkit.ui.components.NavDestination
+import com.example.smartkit.ui.components.SmartKitBottomNavigation
+import com.example.smartkit.ui.components.SmartKitTopAppBar
+import com.example.smartkit.ui.screens.favorites.FavoritesScreen
+import com.example.smartkit.ui.screens.history.HistoryScreen
+import com.example.smartkit.ui.screens.home.HomeScreen
+import com.example.smartkit.ui.screens.settings.SettingsScreen
+
+@Composable
+fun SmartKitApp(
+    navController: NavHostController = rememberNavController()
+) {
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route ?: NavDestination.HOME.route
+    val isTopLevelDestination = NavDestination.entries.any { it.route == currentRoute }
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            if (isTopLevelDestination) {
+                SmartKitTopAppBar(
+                    onSettingsClick = {
+                        navController.navigate(NavDestination.SETTINGS.route) {
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
+        },
+        bottomBar = {
+            if (isTopLevelDestination) {
+                SmartKitBottomNavigation(
+                    currentRoute = currentRoute,
+                    onNavigate = { destination ->
+                        navController.navigate(destination.route) {
+                            popUpTo(NavDestination.HOME.route) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                )
+            }
+        }
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = NavDestination.HOME.route,
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable(NavDestination.HOME.route) {
+                HomeScreen(
+                    onCategoryClick = { categoryId ->
+                        if (categoryId == "calculator") {
+                            navController.navigate(Screen.Calculator.route)
+                        }
+                    },
+                    onSearchClick = {
+                        navController.navigate(Screen.Search.route)
+                    }
+                )
+            }
+
+            composable(Screen.Search.route) {
+                SearchScreen(
+                    onNavigateToTool = { route ->
+                        if (route == "calculator") {
+                            navController.navigate(Screen.Calculator.route)
+                        }
+                    }
+                )
+            }
+
+            composable(Screen.Calculator.route) {
+                CalculatorScreen(
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+
+            composable(NavDestination.FAVORITES.route) {
+                FavoritesScreen()
+            }
+
+            composable(NavDestination.HISTORY.route) {
+                HistoryScreen()
+            }
+
+            composable(NavDestination.SETTINGS.route) {
+                SettingsScreen(
+                    onAboutClick = {
+                        // About page navigation
+                    },
+                    onClearHistoryClick = {
+                        // Clear history action
+                    }
+                )
+            }
+        }
+    }
+}
