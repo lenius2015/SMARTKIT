@@ -14,6 +14,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.smartkit.core.navigation.Screen
 import com.example.smartkit.feature.calculator.CalculatorScreen
 import com.example.smartkit.feature.search.SearchScreen
+import com.example.smartkit.feature.unitconverter.UnitConverterScreen
 import com.example.smartkit.ui.components.NavDestination
 import com.example.smartkit.ui.components.SmartKitBottomNavigation
 import com.example.smartkit.ui.components.SmartKitTopAppBar
@@ -70,6 +71,8 @@ fun SmartKitApp(
                     onCategoryClick = { categoryId ->
                         if (categoryId == "calculator") {
                             navController.navigate(Screen.Calculator.route)
+                        } else if (categoryId == "unit_converter") {
+                            navController.navigate(Screen.UnitConverter.route)
                         }
                     },
                     onSearchClick = {
@@ -83,6 +86,8 @@ fun SmartKitApp(
                     onNavigateToTool = { route ->
                         if (route == "calculator") {
                             navController.navigate(Screen.Calculator.route)
+                        } else if (route == "unit_converter") {
+                            navController.navigate(Screen.UnitConverter.route)
                         }
                     }
                 )
@@ -90,6 +95,14 @@ fun SmartKitApp(
 
             composable(Screen.Calculator.route) {
                 CalculatorScreen(
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+
+            composable(Screen.UnitConverter.route) {
+                UnitConverterScreen(
                     onNavigateBack = {
                         navController.popBackStack()
                     }
