@@ -73,6 +73,8 @@ fun SmartKitApp(
                             navController.navigate(Screen.Calculator.route)
                         } else if (categoryId == "unit_converter") {
                             navController.navigate(Screen.UnitConverter.route)
+                        } else if (categoryId == "currency") {
+                            navController.navigate(Screen.Currency.route)
                         }
                     },
                     onSearchClick = {
@@ -88,6 +90,8 @@ fun SmartKitApp(
                             navController.navigate(Screen.Calculator.route)
                         } else if (route == "unit_converter") {
                             navController.navigate(Screen.UnitConverter.route)
+                        } else if (route == "currency") {
+                            navController.navigate(Screen.Currency.route)
                         }
                     }
                 )
@@ -103,6 +107,14 @@ fun SmartKitApp(
 
             composable(Screen.UnitConverter.route) {
                 UnitConverterScreen(
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+
+            composable(Screen.Currency.route) {
+                com.example.smartkit.feature.currency.CurrencyScreen(
                     onNavigateBack = {
                         navController.popBackStack()
                     }

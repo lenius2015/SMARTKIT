@@ -98,11 +98,16 @@ fun HistoryScreen(
 
             historyItems.forEach { item ->
                 val timeStr = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(item.timestamp))
+                val isCurrency = item.toolName.contains("Currency", ignoreCase = true)
+                val isPercentage = item.expression.contains("%")
+                val symbol = if (isCurrency) "$" else if (isPercentage) "%" else "±"
+                val bgColor = if (isCurrency) IconBgCurrency else IconBgCalculator
+
                 HistoryItemCard(
                     title = "${item.expression} = ${item.result}",
                     subtitle = "${item.toolName} · $timeStr",
-                    iconSymbol = if (item.expression.contains("%")) "%" else "±",
-                    iconBgColor = IconBgCalculator
+                    iconSymbol = symbol,
+                    iconBgColor = bgColor
                 )
             }
         }
