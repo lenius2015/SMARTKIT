@@ -19,6 +19,8 @@ class SearchViewModel : ViewModel() {
     private val allTools = listOf(
         SearchResult("Unit converter", "Length, weight, temperature, area & volume", "⇄", "unit_converter"),
         SearchResult("Currency converter", "Convert amounts between currencies", "$", "currency"),
+        SearchResult("QR tools", "Create, scan & share QR and Wi-Fi codes", "☵", "qr_tools"),
+        SearchResult("Internet tools", "Check connectivity, network info & speed test", "↗", "internet_tools"),
         SearchResult("Uppercase", "Convert text to capital letters", "Aa", "text_tools"),
         SearchResult("Lowercase", "Convert text to lowercase", "aa", "text_tools"),
         SearchResult("Percentage", "Find a percentage of any number", "%", "calculator")

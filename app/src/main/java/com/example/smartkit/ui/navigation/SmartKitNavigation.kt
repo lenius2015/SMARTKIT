@@ -69,12 +69,13 @@ fun SmartKitApp(
             composable(NavDestination.HOME.route) {
                 HomeScreen(
                     onCategoryClick = { categoryId ->
-                        if (categoryId == "calculator") {
-                            navController.navigate(Screen.Calculator.route)
-                        } else if (categoryId == "unit_converter") {
-                            navController.navigate(Screen.UnitConverter.route)
-                        } else if (categoryId == "currency") {
-                            navController.navigate(Screen.Currency.route)
+                        when (categoryId) {
+                            "calculator" -> navController.navigate(Screen.Calculator.route)
+                            "unit_converter" -> navController.navigate(Screen.UnitConverter.route)
+                            "currency" -> navController.navigate(Screen.Currency.route)
+                            "qr_tools" -> navController.navigate(Screen.QrTools.route)
+                            "text_tools" -> navController.navigate(Screen.TextTools.route)
+                            "internet_tools" -> navController.navigate(Screen.InternetTools.route)
                         }
                     },
                     onSearchClick = {
@@ -86,12 +87,13 @@ fun SmartKitApp(
             composable(Screen.Search.route) {
                 SearchScreen(
                     onNavigateToTool = { route ->
-                        if (route == "calculator") {
-                            navController.navigate(Screen.Calculator.route)
-                        } else if (route == "unit_converter") {
-                            navController.navigate(Screen.UnitConverter.route)
-                        } else if (route == "currency") {
-                            navController.navigate(Screen.Currency.route)
+                        when (route) {
+                            "calculator" -> navController.navigate(Screen.Calculator.route)
+                            "unit_converter" -> navController.navigate(Screen.UnitConverter.route)
+                            "currency" -> navController.navigate(Screen.Currency.route)
+                            "qr_tools" -> navController.navigate(Screen.QrTools.route)
+                            "text_tools" -> navController.navigate(Screen.TextTools.route)
+                            "internet_tools" -> navController.navigate(Screen.InternetTools.route)
                         }
                     }
                 )
@@ -115,6 +117,30 @@ fun SmartKitApp(
 
             composable(Screen.Currency.route) {
                 com.example.smartkit.feature.currency.CurrencyScreen(
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+
+            composable(Screen.QrTools.route) {
+                com.example.smartkit.feature.qr.QrToolsScreen(
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+
+            composable(Screen.TextTools.route) {
+                com.example.smartkit.feature.texttools.TextToolsScreen(
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+
+            composable(Screen.InternetTools.route) {
+                com.example.smartkit.feature.internet.InternetToolsScreen(
                     onNavigateBack = {
                         navController.popBackStack()
                     }
