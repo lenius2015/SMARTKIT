@@ -19,7 +19,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -29,12 +28,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.smartkit.ui.theme.CalculatorBadgeBg
-import com.example.smartkit.ui.theme.ForestGreenPrimary
+import com.example.smartkit.ui.theme.SmartKitBackground
+import com.example.smartkit.ui.theme.SmartKitCardWhite
+import com.example.smartkit.ui.theme.SmartKitDarkGreen
+import com.example.smartkit.ui.theme.SmartKitTextPrimary
+import com.example.smartkit.ui.theme.SmartKitTextSecondary
 
 @Composable
 fun SearchScreen(
@@ -47,19 +51,20 @@ fun SearchScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 24.dp, vertical = 12.dp),
+            .background(SmartKitBackground)
+            .padding(horizontal = 24.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Active Search Field
+        // Active Search Field matching Figma search tool screen
         OutlinedTextField(
             value = query,
             onValueChange = { viewModel.updateQuery(it) },
-            placeholder = { Text("Find a tool...") },
+            placeholder = { Text("Search tools...") },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Default.Search,
                     contentDescription = "Search",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = SmartKitTextSecondary
                 )
             },
             trailingIcon = {
@@ -68,7 +73,7 @@ fun SearchScreen(
                         Icon(
                             imageVector = Icons.Default.Clear,
                             contentDescription = "Clear",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = SmartKitTextSecondary
                         )
                     }
                 }
@@ -76,19 +81,32 @@ fun SearchScreen(
             singleLine = true,
             shape = RoundedCornerShape(16.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = MaterialTheme.colorScheme.surface,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                focusedContainerColor = SmartKitCardWhite,
+                unfocusedContainerColor = SmartKitCardWhite,
+                focusedBorderColor = SmartKitDarkGreen,
+                unfocusedBorderColor = Color(0xFFD0D7D3)
             ),
             modifier = Modifier.fillMaxWidth()
         )
 
-        Text(
-            text = "${results.size} tools found",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "SEARCH RESULTS",
+                fontSize = 10.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = SmartKitTextSecondary,
+                letterSpacing = 0.5.sp
+            )
+            Text(
+                text = "${results.size} tools found",
+                fontSize = 12.sp,
+                color = SmartKitTextSecondary
+            )
+        }
 
         LazyColumn(
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -99,8 +117,8 @@ fun SearchScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onNavigateToTool(item.route) },
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = SmartKitCardWhite)
                 ) {
                     Row(
                         modifier = Modifier.padding(16.dp),
@@ -118,25 +136,26 @@ fun SearchScreen(
                                 text = item.symbol,
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = ForestGreenPrimary
+                                color = SmartKitDarkGreen
                             )
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = item.title,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = SmartKitTextPrimary
                             )
                             Text(
                                 text = item.description,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                fontSize = 12.sp,
+                                color = SmartKitTextSecondary
                             )
                         }
                         Text(
                             text = "›",
                             fontSize = 22.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = SmartKitTextSecondary
                         )
                     }
                 }

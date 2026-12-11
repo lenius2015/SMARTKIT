@@ -14,14 +14,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.smartkit.ui.components.HeroBannerCard
 import com.example.smartkit.ui.components.SearchBar
 import com.example.smartkit.ui.components.ToolCategoryCard
+import com.example.smartkit.ui.screens.favorites.FavoritesViewModel
 import com.example.smartkit.ui.theme.IconBgCalculator
 import com.example.smartkit.ui.theme.IconBgCurrency
 import com.example.smartkit.ui.theme.IconBgInternetTools
@@ -90,9 +94,11 @@ val toolCategories = listOf(
 fun HomeScreen(
     modifier: Modifier = Modifier,
     onCategoryClick: (String) -> Unit = {},
-    onSearchClick: () -> Unit = {}
+    onSearchClick: () -> Unit = {},
+    favoritesViewModel: FavoritesViewModel = viewModel()
 ) {
     val scrollState = rememberScrollState()
+    val favoriteIds by favoritesViewModel.favoriteIds.collectAsState()
 
     Column(
         modifier = modifier
@@ -143,11 +149,14 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     rowItems.forEach { category ->
+                        val isFav = favoriteIds.contains(category.id)
                         ToolCategoryCard(
                             title = category.title,
                             subtitle = category.subtitle,
                             iconSymbol = category.iconSymbol,
                             iconBgColor = category.iconBgColor,
+                            isFavorite = isFav,
+                            onFavoriteClick = { FavoritesViewModel.toggleFavorite(category.id) },
                             modifier = Modifier.weight(1f),
                             onClick = { onCategoryClick(category.id) }
                         )
@@ -182,13 +191,5 @@ fun HomeScreen(
                 color = SmartKitTextSecondary
             )
         }
-    }
-}
-
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
-@Composable
-fun HomeScreenPreview() {
-    com.example.smartkit.ui.theme.SmartKitTheme {
-        HomeScreen()
     }
 }

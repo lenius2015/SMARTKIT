@@ -17,13 +17,17 @@ class SearchViewModel : ViewModel() {
     val query: StateFlow<String> = _query.asStateFlow()
 
     private val allTools = listOf(
+        SearchResult("Calculator", "Basic, scientific & percentage calculations", "±", "calculator"),
+        SearchResult("Scientific calculator", "Trigonometric, logarithmic & advanced math", "sin", "calculator"),
+        SearchResult("Percentage calculator", "Find percentages and proportions easily", "%", "calculator"),
         SearchResult("Unit converter", "Length, weight, temperature, area & volume", "⇄", "unit_converter"),
-        SearchResult("Currency converter", "Convert amounts between currencies", "$", "currency"),
+        SearchResult("Currency converter", "Convert amounts between global currencies", "$", "currency"),
         SearchResult("QR tools", "Create, scan & share QR and Wi-Fi codes", "☵", "qr_tools"),
         SearchResult("Internet tools", "Check connectivity, network info & speed test", "↗", "internet_tools"),
-        SearchResult("Uppercase", "Convert text to capital letters", "Aa", "text_tools"),
-        SearchResult("Lowercase", "Convert text to lowercase", "aa", "text_tools"),
-        SearchResult("Percentage", "Find a percentage of any number", "%", "calculator")
+        SearchResult("Text tools", "Count words, clean text, uppercase & lowercase", "Aa", "text_tools"),
+        SearchResult("Favorites", "Your starred and most used utilities", "★", "favorites"),
+        SearchResult("History", "Recent calculations and activities log", "↻", "history"),
+        SearchResult("Settings", "App theme, preferences and offline settings", "⚙", "settings")
     )
 
     private val _results = MutableStateFlow(allTools)

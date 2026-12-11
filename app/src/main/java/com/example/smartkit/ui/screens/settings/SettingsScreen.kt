@@ -1,5 +1,6 @@
 package com.example.smartkit.ui.screens.settings
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,14 +20,11 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,12 +37,15 @@ import com.example.smartkit.ui.theme.SmartKitTextSecondary
 
 @Composable
 fun SettingsScreen(
+    isDarkTheme: Boolean,
+    onThemeChange: (Boolean) -> Unit,
+    saveHistory: Boolean,
+    onSaveHistoryChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     onAboutClick: () -> Unit = {},
     onClearHistoryClick: () -> Unit = {}
 ) {
-    var isDarkTheme by remember { mutableStateOf(false) }
-    var saveHistory by remember { mutableStateOf(true) }
+    val context = LocalContext.current
     val scrollState = rememberScrollState()
 
     Column(
@@ -105,7 +106,10 @@ fun SettingsScreen(
                         .weight(1f)
                         .clip(RoundedCornerShape(18.dp))
                         .background(if (!isDarkTheme) SmartKitNavActiveBg else Color.Transparent)
-                        .clickable { isDarkTheme = false }
+                        .clickable {
+                            onThemeChange(false)
+                            Toast.makeText(context, "Switched to Light theme", Toast.LENGTH_SHORT).show()
+                        }
                         .padding(vertical = 14.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -123,7 +127,10 @@ fun SettingsScreen(
                         .weight(1f)
                         .clip(RoundedCornerShape(18.dp))
                         .background(if (isDarkTheme) SmartKitNavActiveBg else Color.Transparent)
-                        .clickable { isDarkTheme = true }
+                        .clickable {
+                            onThemeChange(true)
+                            Toast.makeText(context, "Switched to Dark theme", Toast.LENGTH_SHORT).show()
+                        }
                         .padding(vertical = 14.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -152,6 +159,7 @@ fun SettingsScreen(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(18.dp))
                 .background(SmartKitCardWhite)
+                .clickable { onSaveHistoryChange(!saveHistory) }
                 .padding(18.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
@@ -173,7 +181,7 @@ fun SettingsScreen(
             }
             Switch(
                 checked = saveHistory,
-                onCheckedChange = { saveHistory = it },
+                onCheckedChange = { onSaveHistoryChange(it) },
                 colors = SwitchDefaults.colors(
                     checkedThumbColor = Color.White,
                     checkedTrackColor = SmartKitAccentGreen
@@ -187,6 +195,9 @@ fun SettingsScreen(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(18.dp))
                 .background(SmartKitCardWhite)
+                .clickable {
+                    Toast.makeText(context, "Precision set to 10 decimal places", Toast.LENGTH_SHORT).show()
+                }
                 .padding(18.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
@@ -229,7 +240,10 @@ fun SettingsScreen(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(18.dp))
                 .background(SmartKitCardWhite)
-                .clickable { onClearHistoryClick() }
+                .clickable {
+                    onClearHistoryClick()
+                    Toast.makeText(context, "Activity history cleared successfully", Toast.LENGTH_SHORT).show()
+                }
                 .padding(18.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically

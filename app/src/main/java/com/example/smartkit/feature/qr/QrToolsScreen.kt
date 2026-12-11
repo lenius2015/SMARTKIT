@@ -14,8 +14,10 @@ import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,15 +30,22 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.smartkit.ui.theme.SmartKitAccentGreen
+import com.example.smartkit.ui.theme.SmartKitBackground
+import com.example.smartkit.ui.theme.SmartKitCardWhite
+import com.example.smartkit.ui.theme.SmartKitDarkGreen
+import com.example.smartkit.ui.theme.SmartKitTextPrimary
+import com.example.smartkit.ui.theme.SmartKitTextSecondary
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.common.InputImage
 import java.util.concurrent.Executors
@@ -63,52 +72,63 @@ fun QrToolsScreen(
         hasCameraPermission = isGranted
     }
 
-    LaunchedEffect(Unit) {
-        if (!hasCameraPermission) {
-            permissionLauncher.launch(Manifest.permission.CAMERA)
-        }
-    }
-
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
                     Text(
-                        text = "QR Tools",
+                        text = "QR tools",
                         fontSize = 20.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = SmartKitTextPrimary
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = "Back",
+                            tint = SmartKitTextPrimary
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = SmartKitBackground
                 )
             )
-        }
+        },
+        containerColor = SmartKitBackground
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .background(MaterialTheme.colorScheme.background)
+                .background(SmartKitBackground)
         ) {
-            // Tab Row (Generate vs Scan)
+            // Figma-style Tab Row (Generate vs Scan)
             TabRow(
                 selectedTabIndex = uiState.selectedTab,
-                containerColor = MaterialTheme.colorScheme.surface
+                containerColor = SmartKitCardWhite,
+                contentColor = SmartKitDarkGreen,
+                indicator = { tabPositions ->
+                    TabRowDefaults.SecondaryIndicator(
+                        Modifier.tabIndicatorOffset(tabPositions[uiState.selectedTab]),
+                        color = SmartKitDarkGreen,
+                        height = 3.dp
+                    )
+                }
             ) {
                 Tab(
                     selected = uiState.selectedTab == 0,
                     onClick = { viewModel.setSelectedTab(0) },
-                    text = { Text("Generate QR") }
+                    text = {
+                        Text(
+                            text = "Create QR",
+                            fontWeight = if (uiState.selectedTab == 0) FontWeight.Bold else FontWeight.Medium,
+                            fontSize = 14.sp,
+                            color = if (uiState.selectedTab == 0) SmartKitDarkGreen else SmartKitTextSecondary
+                        )
+                    }
                 )
                 Tab(
                     selected = uiState.selectedTab == 1,
@@ -118,12 +138,19 @@ fun QrToolsScreen(
                             permissionLauncher.launch(Manifest.permission.CAMERA)
                         }
                     },
-                    text = { Text("Scan QR") }
+                    text = {
+                        Text(
+                            text = "Scan QR",
+                            fontWeight = if (uiState.selectedTab == 1) FontWeight.Bold else FontWeight.Medium,
+                            fontSize = 14.sp,
+                            color = if (uiState.selectedTab == 1) SmartKitDarkGreen else SmartKitTextSecondary
+                        )
+                    }
                 )
             }
 
             if (uiState.selectedTab == 0) {
-                // GENERATE TAB
+                // GENERATE TAB (Figma Fidelity)
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -131,7 +158,7 @@ fun QrToolsScreen(
                         .padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // Type selector chips
+                    // Type selector chips (Text, Website, Wi-Fi) matching Figma
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -140,73 +167,138 @@ fun QrToolsScreen(
                             selected = uiState.inputType == QrInputType.TEXT,
                             onClick = { viewModel.setInputType(QrInputType.TEXT) },
                             label = { Text("Text") },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = SmartKitDarkGreen,
+                                selectedLabelColor = Color.White
+                            )
                         )
                         FilterChip(
                             selected = uiState.inputType == QrInputType.URL,
                             onClick = { viewModel.setInputType(QrInputType.URL) },
-                            label = { Text("Website URL") },
-                            modifier = Modifier.weight(1f)
+                            label = { Text("Website") },
+                            modifier = Modifier.weight(1f),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = SmartKitDarkGreen,
+                                selectedLabelColor = Color.White
+                            )
                         )
                         FilterChip(
                             selected = uiState.inputType == QrInputType.WIFI,
                             onClick = { viewModel.setInputType(QrInputType.WIFI) },
                             label = { Text("Wi-Fi") },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = SmartKitDarkGreen,
+                                selectedLabelColor = Color.White
+                            )
                         )
                     }
 
-                    // Input fields based on type
-                    when (uiState.inputType) {
-                        QrInputType.TEXT -> {
-                            OutlinedTextField(
-                                value = uiState.textInput,
-                                onValueChange = { viewModel.setTextInput(it) },
-                                label = { Text("Enter text to encode") },
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(12.dp),
-                                minLines = 3
+                    // Figma-style descriptive card header based on input type
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = SmartKitCardWhite)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            val headerTitle = when (uiState.inputType) {
+                                QrInputType.TEXT -> "A message, made scannable."
+                                QrInputType.URL -> "One scan to your website."
+                                QrInputType.WIFI -> "A warmer Wi-Fi welcome."
+                            }
+                            val headerSubtitle = when (uiState.inputType) {
+                                QrInputType.TEXT -> "Type your text and turn it into a QR code."
+                                QrInputType.URL -> "Paste a complete link to get started."
+                                QrInputType.WIFI -> "Let guests connect with a single scan."
+                            }
+
+                            Text(
+                                text = headerTitle,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = SmartKitTextPrimary
                             )
-                        }
-                        QrInputType.URL -> {
-                            OutlinedTextField(
-                                value = uiState.urlInput,
-                                onValueChange = { viewModel.setUrlInput(it) },
-                                label = { Text("Website URL") },
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(12.dp),
-                                singleLine = true
+                            Text(
+                                text = headerSubtitle,
+                                fontSize = 12.sp,
+                                color = SmartKitTextSecondary
                             )
-                        }
-                        QrInputType.WIFI -> {
-                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                OutlinedTextField(
-                                    value = uiState.wifiSsid,
-                                    onValueChange = { viewModel.setWifiSsid(it) },
-                                    label = { Text("Network SSID (Name)") },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(12.dp),
-                                    singleLine = true
-                                )
-                                OutlinedTextField(
-                                    value = uiState.wifiPassword,
-                                    onValueChange = { viewModel.setWifiPassword(it) },
-                                    label = { Text("Password") },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(12.dp),
-                                    singleLine = true
-                                )
+
+                            Spacer(modifier = Modifier.height(4.dp))
+
+                            // Input fields based on type
+                            when (uiState.inputType) {
+                                QrInputType.TEXT -> {
+                                    OutlinedTextField(
+                                        value = uiState.textInput,
+                                        onValueChange = { viewModel.setTextInput(it) },
+                                        placeholder = { Text("Add your text and turn it into a QR code.") },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(12.dp),
+                                        minLines = 3,
+                                        colors = OutlinedTextFieldDefaults.colors(
+                                            focusedBorderColor = SmartKitDarkGreen,
+                                            unfocusedBorderColor = Color(0xFFD0D7D3)
+                                        )
+                                    )
+                                }
+                                QrInputType.URL -> {
+                                    OutlinedTextField(
+                                        value = uiState.urlInput,
+                                        onValueChange = { viewModel.setUrlInput(it) },
+                                        placeholder = { Text("https://example.com") },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(12.dp),
+                                        singleLine = true,
+                                        colors = OutlinedTextFieldDefaults.colors(
+                                            focusedBorderColor = SmartKitDarkGreen,
+                                            unfocusedBorderColor = Color(0xFFD0D7D3)
+                                        )
+                                    )
+                                }
+                                QrInputType.WIFI -> {
+                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        OutlinedTextField(
+                                            value = uiState.wifiSsid,
+                                            onValueChange = { viewModel.setWifiSsid(it) },
+                                            placeholder = { Text("Network SSID (e.g., Studio Wi-Fi)") },
+                                            modifier = Modifier.fillMaxWidth(),
+                                            shape = RoundedCornerShape(12.dp),
+                                            singleLine = true,
+                                            colors = OutlinedTextFieldDefaults.colors(
+                                                focusedBorderColor = SmartKitDarkGreen,
+                                                unfocusedBorderColor = Color(0xFFD0D7D3)
+                                            )
+                                        )
+                                        OutlinedTextField(
+                                            value = uiState.wifiPassword,
+                                            onValueChange = { viewModel.setWifiPassword(it) },
+                                            placeholder = { Text("Password") },
+                                            modifier = Modifier.fillMaxWidth(),
+                                            shape = RoundedCornerShape(12.dp),
+                                            singleLine = true,
+                                            colors = OutlinedTextFieldDefaults.colors(
+                                                focusedBorderColor = SmartKitDarkGreen,
+                                                unfocusedBorderColor = Color(0xFFD0D7D3)
+                                            )
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
 
-                    // QR Code Display Card
+                    // QR Code Ready Display Card matching Figma
                     Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 8.dp),
+                        modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                        colors = CardDefaults.cardColors(containerColor = SmartKitCardWhite)
                     ) {
                         Column(
                             modifier = Modifier
@@ -215,21 +307,44 @@ fun QrToolsScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
+                            Text(
+                                text = "✓ Your QR code is ready",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = SmartKitAccentGreen
+                            )
+
                             if (uiState.generatedBitmap != null) {
-                                Image(
-                                    bitmap = uiState.generatedBitmap!!.asImageBitmap(),
-                                    contentDescription = "Generated QR Code",
+                                Box(
                                     modifier = Modifier
-                                        .size(220.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                                        .padding(8.dp)
-                                )
+                                        .size(200.dp)
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .background(Color.White)
+                                        .border(BorderStroke(1.dp, Color(0xFFE0E6E2)), RoundedCornerShape(16.dp)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Image(
+                                        bitmap = uiState.generatedBitmap!!.asImageBitmap(),
+                                        contentDescription = "Generated QR Code",
+                                        modifier = Modifier
+                                            .size(180.dp)
+                                            .clip(RoundedCornerShape(8.dp))
+                                    )
+                                }
 
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
+                                    OutlinedButton(
+                                        onClick = { viewModel.saveQrCode(context) },
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(14.dp),
+                                        border = BorderStroke(1.dp, SmartKitDarkGreen)
+                                    ) {
+                                        Text("+ Save image", color = SmartKitDarkGreen, fontWeight = FontWeight.SemiBold)
+                                    }
+
                                     Button(
                                         onClick = {
                                             val uri = viewModel.saveQrCode(context)
@@ -243,43 +358,33 @@ fun QrToolsScreen(
                                             }
                                         },
                                         modifier = Modifier.weight(1f),
-                                        shape = RoundedCornerShape(12.dp)
+                                        shape = RoundedCornerShape(14.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = SmartKitDarkGreen)
                                     ) {
-                                        Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text("Share")
-                                    }
-
-                                    OutlinedButton(
-                                        onClick = { viewModel.saveQrCode(context) },
-                                        modifier = Modifier.weight(1f),
-                                        shape = RoundedCornerShape(12.dp)
-                                    ) {
-                                        Icon(Icons.Default.Done, contentDescription = null, modifier = Modifier.size(18.dp))
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text("Save")
+                                        Text("Share", color = Color.White, fontWeight = FontWeight.SemiBold)
                                     }
                                 }
 
                                 if (uiState.saveMessage != null) {
                                     Text(
                                         text = uiState.saveMessage!!,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.primary
+                                        fontSize = 11.sp,
+                                        color = SmartKitAccentGreen
                                     )
                                 }
                             } else {
                                 Box(
                                     modifier = Modifier
-                                        .size(220.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                                        .size(200.dp)
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .background(Color(0xFFF0F4F2)),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
-                                        text = "Enter content to generate QR",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        text = "Ready to save or share\nYour QR code is generated on this device.",
+                                        fontSize = 12.sp,
+                                        color = SmartKitTextSecondary,
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
                                     )
                                 }
                             }
@@ -287,11 +392,11 @@ fun QrToolsScreen(
                     }
                 }
             } else {
-                // SCAN TAB
+                // SCAN TAB (Figma Camera & Viewfinder Fidelity)
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .background(SmartKitDarkGreen)
                 ) {
                     if (hasCameraPermission) {
                         val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
@@ -322,9 +427,7 @@ fun QrToolsScreen(
                                                             }
                                                         }
                                                     }
-                                                    .addOnFailureListener {
-                                                        // Handle failure
-                                                    }
+                                                    .addOnFailureListener {}
                                                     .addOnCompleteListener {
                                                         imageProxy.close()
                                                     }
@@ -350,7 +453,36 @@ fun QrToolsScreen(
                             modifier = Modifier.fillMaxSize()
                         )
 
-                        // Scanned Result Overlay Card at bottom
+                        // Figma-style Scanner Header & Viewfinder Frame Overlay
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "Point your camera at a QR code",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.White,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(20.dp))
+                                    .background(Color.Black.copy(alpha = 0.5f))
+                                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                            )
+
+                            // Viewfinder Box matching Figma design
+                            Box(
+                                modifier = Modifier
+                                    .size(250.dp)
+                                    .border(2.dp, SmartKitAccentGreen, RoundedCornerShape(20.dp))
+                            )
+
+                            Spacer(modifier = Modifier.height(32.dp))
+                        }
+
+                        // Scanned Result Overlay Card at bottom matching Figma scan result screen
                         if (uiState.scannedResult != null) {
                             Card(
                                 modifier = Modifier
@@ -358,54 +490,58 @@ fun QrToolsScreen(
                                     .fillMaxWidth()
                                     .padding(20.dp),
                                 shape = RoundedCornerShape(20.dp),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                                colors = CardDefaults.cardColors(containerColor = SmartKitCardWhite)
                             ) {
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(16.dp),
+                                        .padding(20.dp),
                                     verticalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
                                     Text(
-                                        text = "Scanned Result",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold
+                                        text = "✓ QR code scanned",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = SmartKitAccentGreen
+                                    )
+                                    Text(
+                                        text = "Here's what's inside.",
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = SmartKitTextPrimary
                                     )
                                     Text(
                                         text = uiState.scannedResult!!,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurface
+                                        fontSize = 14.sp,
+                                        color = SmartKitTextSecondary
                                     )
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
-                                                        Button(
+                                        OutlinedButton(
                                             onClick = {
                                                 val clip = ClipData.newPlainText("Scanned QR", uiState.scannedResult)
                                                 clipboardManager.setPrimaryClip(clip)
                                                 viewModel.setCopied(true)
                                             },
                                             modifier = Modifier.weight(1f),
-                                            shape = RoundedCornerShape(10.dp)
+                                            shape = RoundedCornerShape(12.dp)
                                         ) {
-                                            Icon(Icons.Default.Done, contentDescription = null, modifier = Modifier.size(16.dp))
-                                            Spacer(modifier = Modifier.width(6.dp))
-                                            Text(if (uiState.isCopied) "Copied!" else "Copy")
+                                            Text(if (uiState.isCopied) "Copied!" else "Copy link", color = SmartKitDarkGreen)
                                         }
 
                                         if (uiState.scannedResult!!.startsWith("http://") || uiState.scannedResult!!.startsWith("https://")) {
-                                            OutlinedButton(
+                                            Button(
                                                 onClick = {
                                                     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(uiState.scannedResult))
                                                     context.startActivity(intent)
                                                 },
                                                 modifier = Modifier.weight(1f),
-                                                shape = RoundedCornerShape(10.dp)
+                                                shape = RoundedCornerShape(12.dp),
+                                                colors = ButtonDefaults.buttonColors(containerColor = SmartKitDarkGreen)
                                             ) {
-                                                Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
-                                                Spacer(modifier = Modifier.width(6.dp))
-                                                Text("Open Link")
+                                                Text("Open website", color = Color.White)
                                             }
                                         }
                                     }
@@ -413,40 +549,56 @@ fun QrToolsScreen(
                             }
                         }
                     } else {
-                        // Denied Permission Fallback View
+                        // Figma-style Camera Permission Screen
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
+                                .background(SmartKitBackground)
                                 .padding(32.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.Info,
-                                contentDescription = null,
-                                modifier = Modifier.size(64.dp),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
+                            Box(
+                                modifier = Modifier
+                                    .size(72.dp)
+                                    .clip(RoundedCornerShape(20.dp))
+                                    .background(Color(0xFFE2EBE5)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.CameraAlt,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(36.dp),
+                                    tint = SmartKitDarkGreen
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(20.dp))
                             Text(
-                                text = "Camera Permission Required",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = "Camera access is needed to scan QR codes. Please grant permission to continue.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                text = "A quick start starts\nwith your camera.",
+                                fontSize = 24.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = SmartKitTextPrimary,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
                             )
-                            Spacer(modifier = Modifier.height(24.dp))
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Text(
+                                text = "Allow camera access to scan QR codes. Camera access is only needed for scanning.",
+                                fontSize = 13.sp,
+                                color = SmartKitTextSecondary,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(28.dp))
                             Button(
                                 onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) },
-                                shape = RoundedCornerShape(12.dp)
+                                modifier = Modifier.fillMaxWidth(0.8f),
+                                shape = RoundedCornerShape(16.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = SmartKitDarkGreen)
                             ) {
-                                Text("Grant Permission")
+                                Text("Allow camera access", color = Color.White, fontWeight = FontWeight.SemiBold)
+                            }
+                            Spacer(modifier = Modifier.height(12.dp))
+                            TextButton(onClick = onNavigateBack) {
+                                Text("Not now", color = SmartKitTextSecondary)
                             }
                         }
                     }

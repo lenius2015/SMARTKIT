@@ -14,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
@@ -21,6 +22,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.smartkit.ui.theme.SmartKitAccentGreen
+import com.example.smartkit.ui.theme.SmartKitBackground
+import com.example.smartkit.ui.theme.SmartKitCardWhite
+import com.example.smartkit.ui.theme.SmartKitDarkGreen
+import com.example.smartkit.ui.theme.SmartKitTextPrimary
+import com.example.smartkit.ui.theme.SmartKitTextSecondary
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,40 +47,59 @@ fun TextToolsScreen(
                         text = "Text tools",
                         fontSize = 20.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = SmartKitTextPrimary
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = "Back",
+                            tint = SmartKitTextPrimary
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = SmartKitBackground
                 )
             )
-        }
+        },
+        containerColor = SmartKitBackground
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .background(MaterialTheme.colorScheme.background)
+                .background(SmartKitBackground)
                 .verticalScroll(rememberScrollState())
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // Figma-style Section Header & Subtitle
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = "TEXT UTILITIES",
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = SmartKitTextSecondary,
+                    letterSpacing = 0.5.sp
+                )
+                Text(
+                    text = "Small edits. Clearer words.",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = SmartKitTextPrimary
+                )
+            }
+
             // Input TextField Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = SmartKitCardWhite)
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Row(
@@ -82,20 +108,21 @@ fun TextToolsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Input Text",
-                            style = MaterialTheme.typography.titleMedium,
+                            text = "Input text",
+                            fontSize = 15.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = SmartKitTextPrimary
                         )
                         if (uiState.input.isNotEmpty()) {
                             TextButton(onClick = { viewModel.clearText() }) {
                                 Icon(
                                     imageVector = Icons.Default.Clear,
                                     contentDescription = "Clear",
-                                    modifier = Modifier.size(16.dp)
+                                    modifier = Modifier.size(16.dp),
+                                    tint = SmartKitDarkGreen
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("Clear")
+                                Text("Clear", color = SmartKitDarkGreen, fontSize = 12.sp)
                             }
                         }
                     }
@@ -106,11 +133,13 @@ fun TextToolsScreen(
                         placeholder = { Text("Type or paste your text here...") },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(140.dp),
-                        shape = RoundedCornerShape(12.dp),
+                            .height(130.dp),
+                        shape = RoundedCornerShape(14.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = MaterialTheme.colorScheme.surface,
-                            unfocusedContainerColor = MaterialTheme.colorScheme.surface
+                            focusedContainerColor = SmartKitCardWhite,
+                            unfocusedContainerColor = SmartKitCardWhite,
+                            focusedBorderColor = SmartKitDarkGreen,
+                            unfocusedBorderColor = Color(0xFFD0D7D3)
                         )
                     )
                 }
@@ -132,7 +161,7 @@ fun TextToolsScreen(
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
-                    title = "No Spaces",
+                    title = "No spaces",
                     value = uiState.charCountNoSpaces.toString(),
                     modifier = Modifier.weight(1f)
                 )
@@ -140,16 +169,16 @@ fun TextToolsScreen(
 
             // Results Section Header
             Text(
-                text = "Transformations & Formatting",
-                style = MaterialTheme.typography.titleMedium,
+                text = "Transformations & formatting",
+                fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = SmartKitTextPrimary,
                 modifier = Modifier.padding(top = 4.dp)
             )
 
             // Uppercase Card
             ResultCard(
-                title = "Uppercase",
+                title = "UPPERCASE",
                 resultText = uiState.uppercaseResult,
                 onCopyClick = {
                     clipboardManager.setText(AnnotatedString(uiState.uppercaseResult))
@@ -159,7 +188,7 @@ fun TextToolsScreen(
 
             // Lowercase Card
             ResultCard(
-                title = "Lowercase",
+                title = "lowercase",
                 resultText = uiState.lowercaseResult,
                 onCopyClick = {
                     clipboardManager.setText(AnnotatedString(uiState.lowercaseResult))
@@ -169,7 +198,7 @@ fun TextToolsScreen(
 
             // Remove Extra Spaces Card
             ResultCard(
-                title = "Remove Extra Spaces",
+                title = "Remove extra spaces",
                 resultText = uiState.noExtraSpacesResult,
                 onCopyClick = {
                     clipboardManager.setText(AnnotatedString(uiState.noExtraSpacesResult))
@@ -189,7 +218,7 @@ fun StatCard(
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        colors = CardDefaults.cardColors(containerColor = SmartKitCardWhite)
     ) {
         Column(
             modifier = Modifier
@@ -200,14 +229,14 @@ fun StatCard(
         ) {
             Text(
                 text = value,
-                style = MaterialTheme.typography.titleLarge,
+                fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = SmartKitDarkGreen
             )
             Text(
                 text = title,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                fontSize = 11.sp,
+                color = SmartKitTextSecondary
             )
         }
     }
@@ -221,12 +250,12 @@ fun ResultCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = SmartKitCardWhite)
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -235,9 +264,9 @@ fun ResultCard(
             ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleSmall,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = SmartKitTextSecondary
                 )
                 IconButton(
                     onClick = onCopyClick,
@@ -246,7 +275,8 @@ fun ResultCard(
                     Icon(
                         imageVector = Icons.Default.ContentCopy,
                         contentDescription = "Copy $title",
-                        tint = if (resultText.isNotEmpty()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                        tint = if (resultText.isNotEmpty()) SmartKitDarkGreen else SmartKitTextSecondary.copy(alpha = 0.4f),
+                        modifier = Modifier.size(18.dp)
                     )
                 }
             }
@@ -255,15 +285,15 @@ fun ResultCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        color = MaterialTheme.colorScheme.background,
-                        shape = RoundedCornerShape(10.dp)
+                        color = Color(0xFFF2F6F4),
+                        shape = RoundedCornerShape(12.dp)
                     )
-                    .padding(12.dp)
+                    .padding(14.dp)
             ) {
                 Text(
                     text = if (resultText.isEmpty()) "(Empty)" else resultText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (resultText.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f) else MaterialTheme.colorScheme.onSurface
+                    fontSize = 14.sp,
+                    color = if (resultText.isEmpty()) SmartKitTextSecondary.copy(alpha = 0.5f) else SmartKitTextPrimary
                 )
             }
         }

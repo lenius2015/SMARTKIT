@@ -21,10 +21,15 @@ import com.example.smartkit.ui.components.SmartKitTopAppBar
 import com.example.smartkit.ui.screens.favorites.FavoritesScreen
 import com.example.smartkit.ui.screens.history.HistoryScreen
 import com.example.smartkit.ui.screens.home.HomeScreen
+import com.example.smartkit.ui.screens.settings.AboutScreen
 import com.example.smartkit.ui.screens.settings.SettingsScreen
 
 @Composable
 fun SmartKitApp(
+    isDarkTheme: Boolean = false,
+    onThemeChange: (Boolean) -> Unit = {},
+    saveHistory: Boolean = true,
+    onSaveHistoryChange: (Boolean) -> Unit = {},
     navController: NavHostController = rememberNavController()
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -148,7 +153,18 @@ fun SmartKitApp(
             }
 
             composable(NavDestination.FAVORITES.route) {
-                FavoritesScreen()
+                FavoritesScreen(
+                    onNavigateToTool = { route ->
+                        when (route) {
+                            "calculator" -> navController.navigate(Screen.Calculator.route)
+                            "unit_converter" -> navController.navigate(Screen.UnitConverter.route)
+                            "currency" -> navController.navigate(Screen.Currency.route)
+                            "qr_tools" -> navController.navigate(Screen.QrTools.route)
+                            "text_tools" -> navController.navigate(Screen.TextTools.route)
+                            "internet_tools" -> navController.navigate(Screen.InternetTools.route)
+                        }
+                    }
+                )
             }
 
             composable(NavDestination.HISTORY.route) {
@@ -157,11 +173,23 @@ fun SmartKitApp(
 
             composable(NavDestination.SETTINGS.route) {
                 SettingsScreen(
+                    isDarkTheme = isDarkTheme,
+                    onThemeChange = onThemeChange,
+                    saveHistory = saveHistory,
+                    onSaveHistoryChange = onSaveHistoryChange,
                     onAboutClick = {
-                        // About page navigation
+                        navController.navigate("about")
                     },
                     onClearHistoryClick = {
-                        // Clear history action
+                        // Clear history action handled by Toast in screen
+                    }
+                )
+            }
+
+            composable("about") {
+                AboutScreen(
+                    onNavigateBack = {
+                        navController.popBackStack()
                     }
                 )
             }
